@@ -1,0 +1,402 @@
+// Prisma Schema — Vize Platform
+// Single source of truth for the database. Alembic is NOT used.
+// Prisma v7: datasource url goes ONLY in prisma.config.ts, NOT here.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  BRAND    // Added: Two-sided platform — Dossier onboarding via /onboarding?role=brand
+  FOUNDER  // Legacy alias — kept for backward-compat with existing BrandStrategy rows
+  CREATOR
+  ADMIN
+}
+
+enum ConnectionStatus {
+  PENDING            // Initial state — brand expressed interest
+  ACCEPTED           // Creator accepted — Deal Room opens
+  REJECTED           // Either party declined
+  DRAFT_REVIEW       // Creator uploaded a draft — awaiting brand review in Review Studio
+  REVISION_REQUESTED // Brand reviewed and requested changes — creator must re-upload
+  COMPLETED          // Brand approved draft — terminal state, funds releasing
+}
+
+/// Lifecycle states for the Alignment Blueprint matching engine output.
+enum MatchStatus {
+  PENDING     // Blueprint generated, awaiting Brand review
+  ALIGNED     // Brand accepted the match — moves to Deal Room
+  REJECTED    // Brand or Creator declined
+  CONTRACTED  // AlignmentBlueprint graduated to a signed Connection
+}
+
+enum EscrowStatus {
+  HOLD       // Funds authorized & held in Razorpay nodal account
+  RELEASED   // Funds transferred to Creator's linked account
+  REFUNDED   // Funds returned to Startup
+  DISPUTED   // Under Vize admin review
+}
+
+enum NotificationType {
+  MESSAGE_RECEIVED
+  CONNECTION_REQUEST
+  CONNECTION_ACCEPTED
+  ESCROW_FUNDED
+  ESCROW_RELEASED
+  MATCH_EVALUATED
+  DELIVERABLE_SUBMITTED
+  REVISION_REQUESTED
+  DELIVERABLE_APPROVED
+}
+
+// Phase 5 — Execution Engine enums
+enum DeliverableStatus {
+  PENDING            // Created, not yet started by the Creator
+  IN_PROGRESS        // Creator is actively working
+  SUBMITTED          // Creator has uploaded assets for review
+  REVISION_REQUESTED // Brand has requested changes
+  APPROVED           // Brand approved — triggers escrow release
+}
+
+enum AssetType {
+  VIDEO
+  IMAGE
+  DOCUMENT
+  LINK
+}
+
+/// Phase 4 — Classifies the semantic role of each message in the event log.
+/// TEXT = human-authored chat · SYSTEM_EVENT = automated deal lifecycle events
+/// (e.g. "Contract signed") · MILESTONE_UPDATE = deliverable state transitions.
+enum MessageType {
+  TEXT             // Standard human message — runs through sanitizer
+  SYSTEM_EVENT     // Automated platform event (injected by server, never sanitized)
+  MILESTONE_UPDATE // Deliverable status change broadcast
+}
+
+// ---------------------------------------------------------------------------
+// Core Models (Phase 1 — unchanged)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?   // avatar URL — set by OAuth or uploadAvatar action
+  bio           String?   @db.Text  // user-authored bio, sanitized on write
+  password      String?   // hashed — only set for Credentials (Brand) signups
+  role          Role      @default(FOUNDER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Phase 1 relations
+  brandStrategies BrandStrategy[]
+  creatorProfile  CreatorProfile?
+
+  // Dossier Onboarding relations (Phase 2 — two-sided platform)
+  brandProfile    BrandProfile?   // Only populated when role = BRAND
+
+  // Phase 4 relations
+  sentMessages       Message[]      @relation("MessageSender")
+  notifications      Notification[]
+  chatRoomsAsStartup ChatRoom[]     @relation("ChatRoomStartup")
+  chatRoomsAsCreator ChatRoom[]     @relation("ChatRoomCreator")
+
+  // Phase 5 relations
+  uploadedAssets Asset[]    @relation("AssetUploader")
+  revisions      Revision[] @relation("RevisionAuthor")
+
+  @@index([email])
+}
+
+model BrandStrategy {
+  id             String   @id @default(cuid())
+  userId         String
+  brandName      String
+  industry       String
+  targetAudience String
+  generatedJson  Json
+  logoUrls       String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connections Connection[]
+
+  @@index([userId])
+}
+
+model CreatorProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  niche          String
+  platforms      String[]
+  followerCount  Int
+  engagementRate Float
+  isVerified     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // ── Dossier fields (captured via /onboarding?role=creator) ──────
+  aestheticVibe    String?  // Step 2: "Dark & Moody", "Cinematic", etc.
+  primaryPlatforms String[] // Step 3: multi-select override (from onboarding)
+  minimumRate      String?  // Step 3: budget floor, stored as human label e.g. "₹50K"
+
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connections Connection[]
+  blueprints  AlignmentBlueprint[] @relation("BlueprintCreator")
+}
+
+model Connection {
+  id               String           @id @default(cuid())
+  brandStrategyId  String
+  creatorProfileId String
+  status           ConnectionStatus @default(PENDING)
+  draftAssetId     String?          // UUID filename of the draft video in storage/drafts/
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  brandStrategy  BrandStrategy  @relation(fields: [brandStrategyId], references: [id], onDelete: Cascade)
+  creatorProfile CreatorProfile @relation(fields: [creatorProfileId], references: [id], onDelete: Cascade)
+
+  // Phase 4 relations
+  chatRoom    ChatRoom?
+  transaction Transaction?
+
+  // Phase 5 relations — Execution Engine
+  deliverables Deliverable[]
+
+  @@unique([brandStrategyId, creatorProfileId])
+  @@index([brandStrategyId])
+  @@index([creatorProfileId])
+  @@index([draftAssetId])  // fast lookup for auth-gated streaming
+}
+
+// ---------------------------------------------------------------------------
+// Dossier Onboarding Models (Phase 2 — two-sided platform)
+// ---------------------------------------------------------------------------
+
+/// Brand-side dossier profile — populated from the 4-step /onboarding?role=brand flow.
+/// Distinct from BrandStrategy (the AI-generated campaign brief).
+/// BrandProfile = who they are. BrandStrategy = what they want to run.
+model BrandProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique // 1:1 with User
+
+  // ── Dossier fields (captured via /onboarding?role=brand) ──────────────
+  aestheticNiche String  // Step 1: "Minimalist", "Luxury", "Editorial", etc.
+  objective      String  // Step 2: "Brand Awareness", "Product Launch", etc.
+  budgetTier     String  // Step 3: "₹1L – ₹5L", "₹20L+", etc.
+
+  // ── Contact (Step 4) ──────────────────────────────────────────────────
+  brandName      String?
+  website        String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blueprints AlignmentBlueprint[] @relation("BlueprintBrand")
+
+  @@index([userId])
+  @@index([aestheticNiche])
+  @@index([budgetTier])
+}
+
+/// Output of the Vize matching engine — links a BrandProfile to a CreatorProfile
+/// with a computed alignment score and lifecycle status.
+/// This is the core intelligence record of the platform.
+model AlignmentBlueprint {
+  id        String @id @default(cuid())
+  brandId   String // → BrandProfile.id
+  creatorId String // → CreatorProfile.id
+
+  alignmentScore Int         // 0–100 — computed by the match engine
+  status         MatchStatus @default(PENDING)
+
+  // Structured breakdown of why the match was made (set by the engine)
+  scoreBreakdown Json? // e.g. { aesthetic: 82, audience: 74, budget: 95 }
+  engineVersion  String?     // e.g. "v1.0.0" — for reproducibility
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brand   BrandProfile   @relation("BlueprintBrand",   fields: [brandId],   references: [id], onDelete: Cascade)
+  creator CreatorProfile @relation("BlueprintCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  // Prevent duplicate blueprints for the same pair
+  @@unique([brandId, creatorId])
+  @@index([brandId, status])
+  @@index([creatorId, status])
+  @@index([alignmentScore])
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4 Models — Deal Room, Escrow, Notifications
+// ---------------------------------------------------------------------------
+
+/// Represents the secure negotiation space between a Startup and Creator.
+/// Always linked to the specific Connection that produced the match.
+model ChatRoom {
+  id           String   @id @default(cuid())
+  connectionId String   @unique   // One ChatRoom per Connection
+  startupId    String             // User.id of the Founder
+  creatorId    String             // User.id of the Creator
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  connection Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  startup    User       @relation("ChatRoomStartup", fields: [startupId], references: [id], onDelete: Cascade)
+  creator    User       @relation("ChatRoomCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  messages   Message[]
+
+  @@index([startupId])
+  @@index([creatorId])
+}
+
+/// Individual message in a Deal Room chat thread.
+/// type field classifies the message for UI rendering and audit trails.
+model Message {
+  id         String      @id @default(cuid())
+  chatRoomId String
+  senderId   String
+  content    String      @db.Text
+  type       MessageType @default(TEXT)   // TEXT | SYSTEM_EVENT | MILESTONE_UPDATE
+  isRead     Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+
+  chatRoom ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)
+  sender   User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([chatRoomId, createdAt])
+  @@index([senderId])
+  @@index([chatRoomId, type])  // Efficient filtering of system events vs chat
+}
+
+/// Razorpay Route escrow transaction linked to a Connection.
+/// Tracks the full financial lifecycle from hold to release/refund.
+/// Phase 5: optionally locked to a specific approved Deliverable ID.
+model Transaction {
+  id                    String       @id @default(cuid())
+  connectionId          String       @unique
+  stripePaymentIntentId String       @unique  // maps to Razorpay order_id
+  escrowStatus          EscrowStatus @default(HOLD)
+
+  // Amounts stored in paise (INR smallest unit: ₹1 = 100p)
+  totalAmountCents    Int          // maps to totalAmountPaise
+  platformFeeCents    Int          // Vize 10% fee
+  creatorPayoutCents  Int          // net amount to creator
+
+  currency          String    @default("inr")
+  stripeAccountId   String?   // maps to Razorpay linked account ID
+
+  // Timestamps
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  capturedAt DateTime?
+  releasedAt DateTime?
+
+  // Audit trail (raw Razorpay event payload)
+  stripeMetadata Json?
+
+  // Phase 5: Escrow release is gated on a specific approved Deliverable
+  approvedDeliverableId String?      @unique
+  approvedDeliverable   Deliverable? @relation("TransactionDeliverable", fields: [approvedDeliverableId], references: [id])
+
+  connection Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([stripePaymentIntentId])
+  @@index([escrowStatus])
+}
+
+/// Real-time in-platform notification for users.
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  isRead    Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5 Models — Execution Engine (Deliverables, Assets, Revisions)
+// ---------------------------------------------------------------------------
+
+/// A trackable creative milestone within a Connection workflow.
+/// Acts as the parent container for uploaded Assets and Revision loops.
+model Deliverable {
+  id          String            @id @default(cuid())
+  connectionId String
+  title       String            // e.g. "Draft 1", "Final Cut", "Static Banner Set"
+  description String?           @db.Text
+  dueDate     DateTime?
+  status      DeliverableStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  // Relations
+  connection Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  assets     Asset[]
+  revisions  Revision[]
+
+  // Phase 5 → Transaction gate: if a Transaction points here, release is blocked until APPROVED
+  transaction Transaction? @relation("TransactionDeliverable")
+
+  @@index([connectionId, status])
+  @@index([connectionId, dueDate])
+}
+
+/// A file or link uploaded by the Creator as proof of work.
+/// Designed for AWS S3 / Cloudinary integration in Phase 5 Part 2.
+model Asset {
+  id            String    @id @default(cuid())
+  deliverableId String
+  uploaderId    String    // User.id of the Creator who uploaded
+  fileUrl       String    // S3 / Cloudinary URL
+  fileName      String
+  fileType      AssetType
+  fileSizeBytes Int       // raw byte count for storage tracking
+
+  createdAt DateTime @default(now())
+
+  deliverable Deliverable @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  uploader    User        @relation("AssetUploader", fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([deliverableId, fileType])
+  @@index([uploaderId])
+}
+
+/// Structured feedback from a Brand/Startup on a submitted Deliverable.
+/// Enables an auditable revision loop before escrow release.
+model Revision {
+  id            String   @id @default(cuid())
+  deliverableId String
+  authorId      String   // User.id of the Founder/Brand leaving feedback
+  feedbackText  String   @db.Text
+  isResolved    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  deliverable Deliverable @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  author      User        @relation("RevisionAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([deliverableId, isResolved])
+  @@index([authorId])
+}

@@ -1,64 +1,102 @@
-import Image from "next/image";
+"use client";
+/**
+ * app/page.tsx — Vize Landing Page (Tactile Maximalism · Contrast Overhaul)
+ * ─────────────────────────────────────────────────────────────────────────────
+ * STRICT ALTERNATING COLOR-BLOCK RHYTHM:
+ *
+ *   BLOCK 1 — Hero:            #3F0D12 Deep Bordeaux  ┐
+ *   BLOCK 2 — Manifesto:       #3F0D12 Deep Bordeaux  ┘ seamless void
+ *   BLOCK 3 — Stationery Grid: #FBE4E3 Soft Blush ← HARD BREAK (inverted)
+ *   BLOCK 4 — Dichotomy Split: #3F0D12 (left) / #FBE4E3 (right) ← contrast line
+ *   BLOCK 5 — Footer:          #3F0D12 Deep Bordeaux  ← heavy anchor
+ *
+ * PURGED:
+ *   ✕ FluidCurtain — redundant dark cards duplicating Dichotomy routing
+ *   ✕ Tool marquee — cheapened the luxury editorial vibe (removed in footer)
+ *
+ * Technical:
+ *   overflowX: "clip" (NOT hidden) — prevents horizontal scrollbars from
+ *   Framer Motion off-screen sweeps WITHOUT breaking whileInView /
+ *   IntersectionObserver (overflow-x-hidden creates a new BFC that
+ *   breaks scroll-based triggers).
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
 
-export default function Home() {
+import { useState } from "react";
+import { Preloader }      from "@/components/landing/preloader";
+import { LandingNav }     from "@/components/landing/nav";
+import { Hero }           from "@/components/landing/hero";
+import { Manifesto }      from "@/components/landing/manifesto";
+import { StationeryGrid } from "@/components/landing/stationery-grid";
+import { DichotomySplit } from "@/components/landing/dichotomy-split";
+import { Footer }         from "@/components/landing/footer";
+
+export default function LandingPage() {
+  const [preloaderDone, setPreloaderDone] = useState(false);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    /*
+     * Root wrapper: no background — each block owns its own bg.
+     * overflowX: "clip" is critical — see note above.
+     */
+    <div
+      className="min-h-screen"
+      style={{ overflowX: "clip" }}
+    >
+      {/* ── Cinematic Preloader ────────────────────────────────────── */}
+      <Preloader onComplete={() => setPreloaderDone(true)} />
+
+      {/* ── Floating nav — OUTSIDE main so it's NEVER subject to      ──
+           the preloader's pointerEvents:none gate on <main>.           
+           Fixed position means layout is identical either way.        */}
+      <LandingNav />
+
+      {/* ── Site content ──────────────────────────────────────────── */}
+      <main
+        style={{
+          pointerEvents: preloaderDone ? "auto" : "none",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* (Nav moved above — see comment) */}
+
+        {/* ╔══════════════════════════════════════════════════╗
+            ║  BLOCK 1 + 2 — BORDEAUX VOID                     ║
+            ║  Hero → Manifesto: one seamless dark mass         ║
+            ╚══════════════════════════════════════════════════╝ */}
+        <section id="hero" style={{ position: "relative" }}>
+          <Hero />
+        </section>
+
+        <section id="manifesto" style={{ position: "relative" }}>
+          <Manifesto />
+        </section>
+
+        {/* ╔══════════════════════════════════════════════════╗
+            ║  BLOCK 3 — HARD BREAK (#FBE4E3 Soft Blush)       ║
+            ║  Stark contrast between #3F0D12 and #FBE4E3       ║
+            ║  acts as the natural visual separator — no line  ║
+            ╚══════════════════════════════════════════════════╝ */}
+        <section id="capabilities" style={{ position: "relative", paddingTop: 0, marginTop: 0 }}>
+          <StationeryGrid />
+        </section>
+
+        {/* ╔══════════════════════════════════════════════════╗
+            ║  BLOCK 4 — THE CONTRAST LINE                      ║
+            ║  Left: #3F0D12 Bordeaux  |  Right: #FBE4E3 Blush ║
+            ║  The Blush Grid creates the perfect hard left-    ║
+            ║  edge break into the Bordeaux hemisphere.         ║
+            ╚══════════════════════════════════════════════════╝ */}
+        <section id="audience" style={{ position: "relative" }}>
+          <DichotomySplit />
+        </section>
+
+        {/* ╔══════════════════════════════════════════════════╗
+            ║  BLOCK 5 — HEAVY ANCHOR (#3F0D12)                ║
+            ║  Footer: stat cards + "waiting." CTA + nav grid  ║
+            ╚══════════════════════════════════════════════════╝ */}
+        <Footer />
       </main>
     </div>
   );

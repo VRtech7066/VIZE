@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <rect width="36" height="36" rx="7" fill="#0d0d12" />
+  <path
+    d="M 7 8 L 18 29 L 29 8"
+    stroke="#FBE4E3"
+    stroke-width="2.6"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 12.5 8 L 18 19 L 23.5 8"
+    stroke="#D72638"
+    stroke-width="1.8"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <rect
+    x="16.5"
+    y="6.5"
+    width="3"
+    height="3"
+    transform="rotate(45 18 8)"
+    fill="#D72638"
+  />
+</svg>

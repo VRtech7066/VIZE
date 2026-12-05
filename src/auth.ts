@@ -218,5 +218,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
   pages: {
     signIn: "/auth/signin",
+    signOut: "/auth/signout",
   },
 });

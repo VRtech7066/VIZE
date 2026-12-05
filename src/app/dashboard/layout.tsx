@@ -203,7 +203,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </Link>
               ))}
               <div style={{ height: "1px", backgroundColor: C.border }} />
-              <button onClick={() => { setMenuOpen(false); router.push("/api/auth/signout"); }}
+              <button onClick={() => { setMenuOpen(false); router.push("/auth/signout"); }}
                       style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 16px",
                         fontFamily: "var(--font-jakarta)", fontSize: "12px", color: "#f87171",
                         background: "none", border: "none", cursor: "pointer", transition: "background 150ms" }}

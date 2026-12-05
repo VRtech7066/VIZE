@@ -132,7 +132,7 @@ function SystemEventCard({ content, timestamp }: { content: string; timestamp: D
       }}
     >
       <span style={{ ...monoLabel, color: T.crimson, fontSize: "8px", letterSpacing: "0.20em" }}>
-        ✦ SYSTEM
+        SYSTEM
       </span>
       <p style={{
         fontFamily:  "var(--font-cormorant)",
@@ -682,7 +682,7 @@ export default async function DealRoomPage({
           <span style={{ ...monoLabel, fontSize: "7px", color: T.blush15 }}>
             {status === "DRAFT_REVIEW" && "Draft ready for review"}
             {status === "REVISION_REQUESTED" && "Revision requested"}
-            {status === "COMPLETED" && "✦ Approved"}
+            {status === "COMPLETED" && "Approved"}
           </span>
         </div>
 

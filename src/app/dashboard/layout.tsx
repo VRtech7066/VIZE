@@ -42,12 +42,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef  = useRef<HTMLDivElement>(null);
 
+  const role                = (session?.user as { role?: string | null } | undefined)?.role ?? null;
+  const onboardingCompleted = Boolean((session?.user as { onboardingCompleted?: boolean } | undefined)?.onboardingCompleted);
+  const isCreator           = role === "CREATOR";
+  const isBrand             = role === "BRAND" || role === "FOUNDER";
+  const roleBadge           = isBrand ? "BRAND" : isCreator ? "CREATOR" : (role ?? "—");
+  const name                = session?.user?.name ?? "User";
+  const email               = session?.user?.email ?? "";
+  const initial             = name[0]?.toUpperCase() ?? "U";
+
   useEffect(() => {
     if (status === "unauthenticated") {
       const target = pathname ? `?callbackUrl=${encodeURIComponent(pathname)}` : "";
       router.replace(`/auth/signin${target}`);
+      return;
     }
-  }, [status, router, pathname]);
+    if (status !== "authenticated") return;
+
+    if (!onboardingCompleted) {
+      router.replace("/onboarding");
+      return;
+    }
+    if (isBrand && pathname.startsWith("/dashboard/creator")) {
+      router.replace("/dashboard/startup");
+      return;
+    }
+    if (isCreator && (pathname.startsWith("/dashboard/startup") || pathname.startsWith("/dashboard/brand"))) {
+      router.replace("/dashboard/creator");
+    }
+  }, [status, router, pathname, onboardingCompleted, isBrand, isCreator]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -68,15 +91,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const role    = (session?.user as any)?.role ?? "—";
-  const name    = session?.user?.name ?? "User";
-  const email   = session?.user?.email ?? "";
-  const initial = name[0]?.toUpperCase() ?? "U";
+  const navLinks = isCreator
+    ? [
+        { label: "Creator Hub",  href: "/dashboard/creator"           },
+        { label: "Deal Room",    href: "/dashboard/deal-room/overview"},
+      ]
+    : [
+        { label: "Brand Studio", href: "/dashboard/startup"           },
+        { label: "Deal Room",    href: "/dashboard/deal-room/overview"},
+      ];
 
-  const navLinks = [
-    { label: "Brand Studio", href: "/dashboard/startup"          },
-    { label: "Creator Hub",  href: "/dashboard/creator"          },
-    { label: "Deal Room",    href: "/dashboard/deal-room/overview"},
+  const menuLinks = [
+    { label: "Edit Profile", href: "/settings/profile" },
+    ...(isCreator
+      ? [{ label: "Creator Hub", href: "/dashboard/creator" }]
+      : [{ label: "Brand Studio", href: "/dashboard/startup" }]),
+    { label: "Deal Room", href: "/dashboard/deal-room/overview" },
   ];
 
   return (
@@ -141,7 +171,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 style={{ fontFamily: "var(--font-jakarta)", fontSize: "9px", letterSpacing: "0.20em",
                   textTransform: "uppercase", color: C.muted, padding: "3px 8px",
                   border: `1px solid ${C.border}`, borderRadius: "4px", backgroundColor: C.surface }}>
-            {role}
+            {roleBadge}
           </span>
 
           {/* Clickable avatar */}
@@ -166,11 +196,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <p style={{ fontFamily: "var(--font-jakarta)", fontSize: "11px", color: C.muted, margin: "2px 0 0" }}>{email}</p>
               </div>
               {/* Menu items */}
-              {[
-                { label: "Edit Profile",    href: "/settings/profile" },
-                { label: "Creator Hub",     href: "/dashboard/creator" },
-                { label: "Brand Studio",    href: "/dashboard/startup" },
-              ].map(({ label, href }) => (
+              {menuLinks.map(({ label, href }) => (
                 <Link key={href} href={href} onClick={() => setMenuOpen(false)}
                       style={{ display: "block", padding: "10px 16px", fontFamily: "var(--font-jakarta)",
                         fontSize: "12px", color: C.sub, textDecoration: "none", transition: "all 150ms" }}

@@ -2,13 +2,21 @@
  * app/api/auth/me/route.ts
  * ──────────────────────────────────────────────────
  * GET /api/auth/me
- * Returns the current user's role + whether they have set up a profile.
- * Used by /auth/post-google to decide whether to show the role picker.
+ * Returns the current user's role, onboarding completion state,
+ * and strict role-based dashboard path.
  */
 
-import { NextResponse }  from "next/server";
-import { auth }          from "@/auth";
-import { prisma }        from "@/lib/prisma";
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import {
+  computeOnboardingCompleted,
+  getDashboardForRole,
+  isBrandRole,
+  isCreatorRole,
+} from "@/lib/onboarding";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const session = await auth();
@@ -19,10 +27,18 @@ export async function GET() {
   const user = await prisma.user.findUnique({
     where: { email: session.user.email },
     select: {
-      id:              true,
-      role:            true,
-      brandStrategies: { select: { id: true }, take: 1 },
-      creatorProfile:  { select: { id: true } },
+      id: true,
+      role: true,
+      name: true,
+      brandProfile: { select: { id: true } },
+      creatorProfile: {
+        select: {
+          id: true,
+          niche: true,
+          platforms: true,
+          followerCount: true,
+        },
+      },
     },
   });
 
@@ -30,15 +46,14 @@ export async function GET() {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
-  const hasProfile =
-    user.brandStrategies.length > 0 || user.creatorProfile !== null;
+  const onboardingCompleted = computeOnboardingCompleted(user);
 
   return NextResponse.json({
-    role:       user.role,
-    hasProfile,
-    dashboard:
-      user.role === "CREATOR"
-        ? "/dashboard/creator"
-        : "/dashboard/startup",
+    role: user.role,
+    isBrand: isBrandRole(user.role),
+    isCreator: isCreatorRole(user.role),
+    hasProfile: onboardingCompleted,
+    onboardingCompleted,
+    dashboard: getDashboardForRole(user.role),
   });
 }

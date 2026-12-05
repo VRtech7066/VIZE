@@ -10,6 +10,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { Calendar, CheckCircle2 } from "lucide-react";
 
 export type DeliverableStatus =
   | "PENDING"
@@ -87,8 +88,8 @@ function ConfirmModal({
         className="w-full max-w-sm rounded-3xl border border-emerald-500/20 bg-neutral-950/90 backdrop-blur-3xl p-7"
       >
         {/* Icon */}
-        <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl mx-auto mb-4">
-          ✅
+        <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto mb-4">
+          <CheckCircle2 size={26} />
         </div>
         <h3 className="text-white font-bold text-center text-lg mb-2">Approve Deliverable?</h3>
         <p className="text-white/45 text-sm text-center leading-relaxed mb-6">
@@ -192,7 +193,7 @@ export function FeedbackPanel({ deliverable, isStartup, onApprove, onRevision }:
 
           {deliverable.dueDate && (
             <div className="flex items-center gap-2 text-[11px] text-white/30">
-              <span>📅</span>
+              <Calendar size={12} />
               <span>Due {new Date(deliverable.dueDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
             </div>
           )}
@@ -274,7 +275,9 @@ export function FeedbackPanel({ deliverable, isStartup, onApprove, onRevision }:
             animate={{ opacity: 1, scale: 1 }}
             className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5 text-center"
           >
-            <div className="text-3xl mb-2">✅</div>
+            <div className="flex justify-center text-emerald-400 mb-2">
+              <CheckCircle2 size={28} />
+            </div>
             <p className="text-emerald-400 font-semibold text-sm">Milestone Finalized</p>
             <p className="text-white/30 text-xs mt-1">This deliverable has been approved.</p>
           </motion.div>

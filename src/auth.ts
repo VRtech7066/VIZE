@@ -11,6 +11,7 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { computeOnboardingCompleted } from "@/lib/onboarding";
 
 // ── Runtime environment audit ─────────────────────────────────────────────────
 // Runs once at server start — surfaces missing credentials immediately in the
@@ -28,7 +29,7 @@ for (const [key, val] of Object.entries(REQUIRED_ENV)) {
     console.error(
       `\n\n` +
       `╔════════════════════════════════════════════════════════════╗\n` +
-      `║  ⚠️  AUTH CONFIG — MISSING ENVIRONMENT VARIABLE            ║\n` +
+      `║  [WARNING] AUTH CONFIG — MISSING ENVIRONMENT VARIABLE      ║\n` +
       `║                                                            ║\n` +
       `║  ${key.padEnd(26)} is NOT set in .env     ║\n` +
       `║                                                            ║\n` +
@@ -172,16 +173,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.email = user.email;
       }
 
-      // Always refresh role from DB (catches updates made during onboarding)
+      // Always refresh role + onboarding status from DB
       if (token.email) {
         try {
           const dbUser = await prisma.user.findUnique({
             where:  { email: token.email as string },
-            select: { id: true, role: true },
+            select: {
+              id: true,
+              role: true,
+              brandProfile: { select: { id: true } },
+              creatorProfile: {
+                select: {
+                  id: true,
+                  niche: true,
+                  platforms: true,
+                  followerCount: true,
+                },
+              },
+            },
           });
           if (dbUser) {
             token.id   = dbUser.id;
             token.role = dbUser.role ?? null;
+            token.onboardingCompleted = computeOnboardingCompleted(dbUser);
           }
         } catch {
           // DB unavailable — keep existing token values silently
@@ -191,11 +205,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
 
-    // ── session: expose id + role to client components ────────────────────
+    // ── session: expose id, role, and onboardingCompleted to client components
     async session({ session, token }) {
       if (token && session.user) {
-        (session.user as any).id   = token.id;
-        (session.user as any).role = token.role ?? null;
+        (session.user as any).id                  = token.id;
+        (session.user as any).role                = token.role ?? null;
+        (session.user as any).onboardingCompleted = Boolean(token.onboardingCompleted);
       }
       return session;
     },

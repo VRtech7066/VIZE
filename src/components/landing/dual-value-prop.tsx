@@ -11,6 +11,17 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { Playfair_Display, Inter } from "next/font/google";
+import {
+  Film,
+  Gem,
+  Handshake,
+  Lock,
+  MessageSquare,
+  Package,
+  Target,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 const playfair = Playfair_Display({
   subsets: ["latin"], weight: ["700"], style: ["italic"],
@@ -37,22 +48,22 @@ function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   return <span ref={ref}>{val}{suffix}</span>;
 }
 
-const BRAND_FEATURES = [
-  { icon: "⚡", color: "violet", title: "No Agency Fees", desc: "Work directly with creators. Zero middleman markup, zero hidden costs." },
-  { icon: "🎯", color: "violet", title: "Direct Access", desc: "Browse vetted profiles with real engagement data and niche verification." },
-  { icon: "🎬", color: "violet", title: "Cinematic Review Studio", desc: "Preview 4K submissions, annotate frames, and approve in one focused environment." },
-  { icon: "🔒", color: "violet", title: "Protected Milestones", desc: "Funds release only when work is approved — fully escrow-protected." },
+const BRAND_FEATURES: { Icon: LucideIcon; color: "violet" | "cyan"; title: string; desc: string }[] = [
+  { Icon: Zap, color: "violet", title: "No Agency Fees", desc: "Work directly with creators. Zero middleman markup, zero hidden costs." },
+  { Icon: Target, color: "violet", title: "Direct Access", desc: "Browse vetted profiles with real engagement data and niche verification." },
+  { Icon: Film, color: "violet", title: "Cinematic Review Studio", desc: "Preview 4K submissions, annotate frames, and approve in one focused environment." },
+  { Icon: Lock, color: "violet", title: "Protected Milestones", desc: "Funds release only when work is approved — fully escrow-protected." },
 ];
 
-const CREATOR_FEATURES = [
-  { icon: "💎", color: "cyan", title: "Look Expensive", desc: "Your work presented in a glassmorphic studio — not a Google Drive folder." },
-  { icon: "🤝", color: "cyan", title: "Pitch Better", desc: "AI match scores tell brands exactly why you're the right fit, instantly." },
-  { icon: "📦", color: "cyan", title: "Deliver Seamlessly", desc: "Upload 4K video, 3D renders, RAW files — straight from the Deal Room." },
-  { icon: "💬", color: "cyan", title: "Real-Time Negotiation", desc: "Close deals faster with live chat built for creative briefs." },
+const CREATOR_FEATURES: { Icon: LucideIcon; color: "violet" | "cyan"; title: string; desc: string }[] = [
+  { Icon: Gem, color: "cyan", title: "Look Expensive", desc: "Your work presented in a glassmorphic studio — not a Google Drive folder." },
+  { Icon: Handshake, color: "cyan", title: "Pitch Better", desc: "AI match scores tell brands exactly why you're the right fit, instantly." },
+  { Icon: Package, color: "cyan", title: "Deliver Seamlessly", desc: "Upload 4K video, 3D renders, RAW files — straight from the Deal Room." },
+  { Icon: MessageSquare, color: "cyan", title: "Real-Time Negotiation", desc: "Close deals faster with live chat built for creative briefs." },
 ];
 
 interface FeatureRowProps {
-  icon: string;
+  Icon: LucideIcon;
   color: "violet" | "cyan";
   title: string;
   desc: string;
@@ -60,7 +71,7 @@ interface FeatureRowProps {
   inView: boolean;
 }
 
-function FeatureRow({ icon, color, title, desc, delay, inView }: FeatureRowProps) {
+function FeatureRow({ Icon, color, title, desc, delay, inView }: FeatureRowProps) {
   const accent = color === "violet" ? "bg-violet-500" : "bg-cyan-400";
   const iconBg  = color === "violet" ? "bg-violet-500/10 text-violet-300" : "bg-cyan-500/10 text-cyan-300";
   return (
@@ -72,8 +83,8 @@ function FeatureRow({ icon, color, title, desc, delay, inView }: FeatureRowProps
     >
       {/* Accent bar */}
       <div className={`w-0.5 self-stretch rounded-full ${accent} opacity-40 group-hover:opacity-80 transition-opacity flex-shrink-0`} />
-      <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm flex-shrink-0 ${iconBg}`}>
-        {icon}
+      <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+        <Icon size={15} strokeWidth={1.75} />
       </div>
       <div>
         <p className="text-white/90 text-sm font-semibold leading-tight mb-0.5">{title}</p>

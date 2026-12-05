@@ -3,8 +3,8 @@
  * Deal Room Pipeline — shows all active connections for the current user.
  */
 import { redirect }  from "next/navigation";
-import { auth }      from "@/auth";
 import { prisma }    from "@/lib/prisma";
+import { getServerUserGate } from "@/lib/onboarding";
 import Link          from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -37,11 +37,12 @@ const OPEN_ROOM_STATUSES = new Set([
 ]);
 
 export default async function DealRoomOverviewPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin?callbackUrl=/dashboard/deal-room/overview");
+  const gate = await getServerUserGate();
+  if (!gate) redirect("/auth/signin?callbackUrl=/dashboard/deal-room/overview");
+  if (!gate.onboardingCompleted) redirect("/onboarding");
 
-  const userId = session.user.id;
-  const role   = (session.user as any).role ?? "CREATOR";
+  const userId = gate.userId;
+  const role   = gate.role;
 
   const connections = await prisma.connection.findMany({
     where: role === "CREATOR"

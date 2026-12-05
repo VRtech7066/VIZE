@@ -16,8 +16,8 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { signIn } from "next-auth/react";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -35,7 +35,7 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-type Role = "FOUNDER" | "CREATOR";
+type Role = "BRAND" | "CREATOR";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0">
@@ -69,15 +69,22 @@ const lineInputStyle: React.CSSProperties = {
   fontFamily: "var(--font-jakarta)",
 };
 
-export default function SignUpPage() {
+function SignUpContent() {
   const router = useRouter();
-  const [role, setRole]         = useState<Role>("FOUNDER");
+  const searchParams = useSearchParams();
+  const initialRoleParam = searchParams.get("role")?.toLowerCase();
+  const [role, setRole]         = useState<Role>(initialRoleParam === "creator" ? "CREATOR" : "BRAND");
   const [name, setName]         = useState("");
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm]   = useState("");
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState("");
+
+  useEffect(() => {
+    if (initialRoleParam === "creator") setRole("CREATOR");
+    else if (initialRoleParam === "brand") setRole("BRAND");
+  }, [initialRoleParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,7 +102,7 @@ export default function SignUpPage() {
     const result = await signIn("credentials", { email, password, redirect: false });
     setLoading(false);
     if (result?.error) { setError("Account created — please sign in manually."); router.push("/auth/signin"); return; }
-    router.push(role === "FOUNDER" ? "/dashboard/startup" : "/dashboard/creator");
+    router.push(`/onboarding?role=${role === "CREATOR" ? "creator" : "brand"}`);
   };
 
   return (
@@ -326,7 +333,7 @@ export default function SignUpPage() {
                 I am a…
               </p>
               <div className="grid grid-cols-2 gap-0" style={{ borderBottom: "1px solid rgba(63,13,18,0.15)" }}>
-                {(["FOUNDER", "CREATOR"] as Role[]).map((r) => {
+                {(["BRAND", "CREATOR"] as Role[]).map((r) => {
                   const isActive = role === r;
                   return (
                     <button
@@ -344,7 +351,7 @@ export default function SignUpPage() {
                         marginBottom: "-1px",
                       }}
                     >
-                      {r === "FOUNDER" ? "Brand" : "Creator"}
+                      {r === "BRAND" ? "Brand" : "Creator"}
                     </button>
                   );
                 })}
@@ -354,8 +361,8 @@ export default function SignUpPage() {
             {/* Form fields — underline-only */}
             <form onSubmit={handleSubmit} className="space-y-0">
               {[
-                { label: "Full Name",        type: "text",     value: name,     set: setName,     placeholder: role === "FOUNDER" ? "Aryan Mehta"             : "Akash Reels",          i: 5 },
-                { label: "Email Address",    type: "email",    value: email,    set: setEmail,    placeholder: role === "FOUNDER" ? "founder@yourstartup.com" : "creator@yourpage.com", i: 6 },
+                { label: "Full Name",        type: "text",     value: name,     set: setName,     placeholder: role === "BRAND" ? "Aryan Mehta"             : "Akash Reels",          i: 5 },
+                { label: "Email Address",    type: "email",    value: email,    set: setEmail,    placeholder: role === "BRAND" ? "founder@yourstartup.com" : "creator@yourpage.com", i: 6 },
                 { label: "Password",         type: "password", value: password, set: setPassword, placeholder: "Min. 8 characters",                                                    i: 7 },
                 { label: "Confirm Password", type: "password", value: confirm,  set: setConfirm,  placeholder: "••••••••",                                                             i: 8 },
               ].map(({ label, type, value, set, placeholder, i }) => (
@@ -428,7 +435,7 @@ export default function SignUpPage() {
                       Creating…
                     </span>
                   ) : (
-                    `Create ${role === "FOUNDER" ? "Brand" : "Creator"} Account`
+                    `Create ${role === "BRAND" ? "Brand" : "Creator"} Account`
                   )}
                 </motion.button>
               </motion.div>
@@ -456,5 +463,13 @@ export default function SignUpPage() {
 
       </div>
     </div>
+  );
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: "#3F0D12" }} />}>
+      <SignUpContent />
+    </Suspense>
   );
 }

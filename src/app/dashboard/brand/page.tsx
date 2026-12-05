@@ -27,8 +27,8 @@
 
 import { redirect }     from "next/navigation";
 import Link             from "next/link";
-import { auth }         from "@/auth";
 import { prisma }       from "@/lib/prisma";
+import { getServerUserGate } from "@/lib/onboarding";
 
 export const dynamic = "force-dynamic";
 
@@ -331,7 +331,7 @@ function PipelineCard({
           fontSize:        "8px",
         }}
       >
-        {actionRequired ? "Review Draft ✦" : "Go to Deal Room →"}
+        {actionRequired ? "Review Draft →" : "Go to Deal Room →"}
       </Link>
     </article>
   );
@@ -422,11 +422,13 @@ function EmptyColumn({ label }: { label: string }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default async function BrandCampaignDashboard() {
-  // ── Auth ────────────────────────────────────────────────────────────────────
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin?callbackUrl=/dashboard/brand");
+  // ── Auth & Role Gate ────────────────────────────────────────────────────────
+  const gate = await getServerUserGate();
+  if (!gate) redirect("/auth/signin?callbackUrl=/dashboard/brand");
+  if (!gate.onboardingCompleted) redirect("/onboarding");
+  if (gate.isCreator) redirect("/dashboard/creator");
 
-  const sessionUserId = session.user.id;
+  const sessionUserId = gate.userId;
 
   // ── Fetch all non-rejected connections for this brand ─────────────────────
   // Auth chain: session.user.id → BrandStrategy.userId → BrandStrategy.connections
@@ -623,7 +625,7 @@ export default async function BrandCampaignDashboard() {
               transition:      "background-color 150ms",
             }}
           >
-            Go to Discovery ✦
+            Go to Discovery →
           </Link>
         </div>
       )}

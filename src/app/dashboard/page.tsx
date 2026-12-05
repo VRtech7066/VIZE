@@ -1,22 +1,19 @@
 /**
- * app/dashboard/page.tsx — Vize · Role-based Dashboard Router
+ * app/dashboard/page.tsx — Vize · Role & Onboarding Dashboard Router
  */
 
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getServerUserGate } from "@/lib/onboarding";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardRootPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const gate = await getServerUserGate();
+  if (!gate) {
     redirect("/auth/signin?callbackUrl=/dashboard");
   }
-
-  const role = (session.user as { role?: string | null }).role;
-  if (role === "CREATOR") {
-    redirect("/dashboard/creator");
+  if (!gate.onboardingCompleted) {
+    redirect("/onboarding");
   }
-
-  redirect("/dashboard/startup");
+  redirect(gate.homeDashboard);
 }

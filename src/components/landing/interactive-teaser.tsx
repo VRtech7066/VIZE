@@ -14,6 +14,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { Check, Lock } from "lucide-react";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 
 const cormorant = Cormorant_Garamond({
@@ -38,8 +39,8 @@ const SPRING = { type: "spring" as const, stiffness: 60, damping: 25 };
 const MESSAGES = [
   { id: 1, sender: "brand", text: "We loved the rough cut — can we see the color-graded 4K master?", time: "2:14 PM" },
   { id: 2, sender: "creator", text: "On it! Uploading the final grade now — live in 2 min.", time: "2:16 PM" },
-  { id: 3, sender: "brand", text: "Perfect. I'll review it in the studio. Let's close this. 🔥", time: "2:17 PM" },
-  { id: 4, sender: "creator", text: "Done ✅ — file is live. Ready for your approval!", time: "2:19 PM" },
+  { id: 3, sender: "brand", text: "Perfect. I'll review it in the studio. Let's close this.", time: "2:17 PM" },
+  { id: 4, sender: "creator", text: "Done — file is live. Ready for your approval.", time: "2:19 PM" },
 ];
 
 function Bubble({ msg, delay }: { msg: (typeof MESSAGES)[0]; delay: number }) {
@@ -188,7 +189,10 @@ function CommandCenter() {
                 />
               )}
             </AnimatePresence>
-            <span className="relative z-10">✓ Approve Deliverable</span>
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <Check size={13} strokeWidth={2.2} />
+              Approve Deliverable
+            </span>
           </motion.button>
         ) : (
           <motion.div
@@ -208,9 +212,9 @@ function CommandCenter() {
               initial={{ scale: 0, rotate: -20 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 300, delay: 0.1 }}
-              className="text-base"
+              style={{ color: "#D72638", display: "inline-flex" }}
             >
-              ✅
+              <Check size={15} strokeWidth={2.4} />
             </motion.span>
             <span className="text-[12px] font-semibold" style={{ color: "#D72638", fontFamily: "var(--font-jakarta)" }}>
               Deliverable Approved!
@@ -243,7 +247,7 @@ function CommandCenter() {
         className="text-center text-[9px]"
         style={{ color: "rgba(63,13,18,0.40)", fontFamily: "var(--font-jakarta)" }}
       >
-        {state === "approved" ? "Deal complete — spring physics at work ✦" : "Click to feel the spring physics ✦"}
+        {state === "approved" ? "Deal complete — spring physics at work" : "Click to feel the spring physics"}
       </p>
     </div>
   );
@@ -376,7 +380,7 @@ export function InteractiveTeaser() {
                 className="flex items-center gap-2 px-4 py-1 rounded-lg"
                 style={{ background: "rgba(255,255,255,0.40)", border: "1px solid rgba(63,13,18,0.08)" }}
               >
-                <span className="text-[10px]" style={{ color: "rgba(215,38,56,0.7)" }}>🔒</span>
+                <Lock size={10} strokeWidth={2} style={{ color: "rgba(215,38,56,0.7)" }} />
                 <span className="text-[10px] font-mono" style={{ color: "rgba(63,13,18,0.45)" }}>
                   app.vize.in/deal-room/024/review
                 </span>

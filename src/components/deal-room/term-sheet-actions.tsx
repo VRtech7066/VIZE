@@ -134,7 +134,7 @@ export function TermSheetActions({
             animation: "fadeIn 0.3s ease-out",
           }}
         >
-          ✦ This action is irreversible. Press again to seal the contract.
+          This action is irreversible. Press again to seal the contract.
         </p>
       )}
 

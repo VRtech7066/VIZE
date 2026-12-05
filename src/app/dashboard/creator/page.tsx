@@ -5,8 +5,8 @@
  */
 
 import { redirect }      from "next/navigation";
-import { auth }          from "@/auth";
 import { prisma }        from "@/lib/prisma";
+import { getServerUserGate } from "@/lib/onboarding";
 import { ProposalCard }  from "@/components/inbox/ProposalCard";
 import Link              from "next/link";
 
@@ -75,9 +75,11 @@ function InboxZero() {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default async function CreatorInboxPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin?callbackUrl=/dashboard/creator");
-  const sessionUserId = session.user.id;
+  const gate = await getServerUserGate();
+  if (!gate) redirect("/auth/signin?callbackUrl=/dashboard/creator");
+  if (!gate.onboardingCompleted) redirect("/onboarding");
+  if (gate.isBrand) redirect("/dashboard/startup");
+  const sessionUserId = gate.userId;
 
   const pendingConnections = await prisma.connection.findMany({
     where: { status: "PENDING", creatorProfile: { userId: sessionUserId } },
@@ -96,7 +98,7 @@ export default async function CreatorInboxPage() {
   const creatorProfile = await prisma.creatorProfile.findUnique({
     where: { userId: sessionUserId },
     select: { niche: true, followerCount: true, engagementRate: true,
-      isVerified: true, minimumRate: true, platforms: true },
+      isVerified: true, minimumRate: true, platforms: true, aestheticVibe: true },
   });
 
   const hasPending = pendingConnections.length > 0;
@@ -184,6 +186,9 @@ export default async function CreatorInboxPage() {
 
             {creatorProfile && (
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                {creatorProfile.aestheticVibe && (
+                  <StatRow label="Handle" value={creatorProfile.aestheticVibe} />
+                )}
                 <StatRow label="Niche" value={creatorProfile.niche} />
                 <StatRow label="Followers"
                   value={

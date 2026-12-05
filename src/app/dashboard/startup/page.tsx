@@ -1,34 +1,23 @@
-/**
- * app/dashboard/startup/page.tsx
- * Brand Command Centre — House-of-Honey editorial design.
- *
- * Tab architecture:
- *   [BRAND STUDIO]  — existing CreativeBrief → AiProcessing → MatchBlueprint flow
- *   [CREATOR MATCHES] — live AlignmentSection fed from FastAPI engine
- *
- * CRITICAL: We do NOT alter the existing "use client" strategy form flow.
- * AlignmentSection is a Server Component imported directly — Next.js App
- * Router allows mixing server and client components in the same page tree
- * as long as the Server Component is not rendered inside a client-side
- * conditional that causes it to be treated as a client component.
- *
- * Pattern used: the page itself is a client component (for tab state).
- * AlignmentSection is imported and wrapped in a <Suspense> so it streams
- * independently without blocking the tab UI render.
- */
-/**
- * page.tsx — Server Component shell
- * Composes the Client shell + AlignmentSection (also a Server Component).
- * AlignmentSection is passed as a React node slot so it never enters the
- * client bundle — avoids the fs/net/tls "Module not found" errors.
- */
-import { Suspense }         from "react";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { AlignmentSection } from "@/components/dashboard/alignment-section";
+import { getServerUserGate } from "@/lib/onboarding";
 import { BrandStudioShell } from "./BrandStudioShell";
 
 export const dynamic = "force-dynamic";
 
-export default function BrandCommandCentrePage() {
+export default async function BrandCommandCentrePage() {
+  const gate = await getServerUserGate();
+  if (!gate) {
+    redirect("/auth/signin?callbackUrl=/dashboard/startup");
+  }
+  if (!gate.onboardingCompleted) {
+    redirect("/onboarding");
+  }
+  if (gate.isCreator) {
+    redirect("/dashboard/creator");
+  }
+
   return (
     <BrandStudioShell
       matchesSlot={
@@ -58,4 +47,3 @@ function MatchesSkeleton() {
     </div>
   );
 }
-

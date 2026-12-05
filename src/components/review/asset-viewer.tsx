@@ -13,6 +13,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
+import { FileText, Link2, Volume2, VolumeX } from "lucide-react";
 
 export type AssetType = "VIDEO" | "IMAGE" | "DOCUMENT" | "LINK";
 
@@ -131,9 +132,10 @@ function VideoViewer({ asset }: { asset: Asset }) {
             {/* Mute */}
             <button
               onClick={() => setMuted((m) => !m)}
-              className="text-white/50 hover:text-white text-xs transition-colors"
+              className="text-white/50 hover:text-white text-xs transition-colors inline-flex items-center"
+              aria-label={muted ? "Unmute" : "Mute"}
             >
-              {muted ? "🔇" : "🔊"}
+              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
             </button>
 
             <span className="text-white/40 text-xs font-mono">
@@ -230,7 +232,6 @@ function ImageViewer({ asset }: { asset: Asset }) {
 function DocLinkViewer({ asset }: { asset: Asset }) {
   const url = resolveUrl(asset.fileUrl);
   const isLink = asset.fileType === "LINK";
-  const icon = isLink ? "🔗" : "📄";
 
   return (
     <motion.div
@@ -241,8 +242,8 @@ function DocLinkViewer({ asset }: { asset: Asset }) {
       {/* Ambient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-24 bg-violet-600/10 blur-3xl rounded-full" />
 
-      <div className="relative w-20 h-20 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center text-4xl shadow-[0_0_40px_rgba(124,58,237,0.15)]">
-        {icon}
+      <div className="relative w-20 h-20 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center text-white/75 shadow-[0_0_40px_rgba(124,58,237,0.15)]">
+        {isLink ? <Link2 size={28} /> : <FileText size={28} />}
       </div>
 
       <div className="text-center">

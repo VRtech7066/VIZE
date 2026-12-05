@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // ── Externalize pg & Prisma pg adapter from webpack server/client bundles ─
+  serverExternalPackages: ["pg", "@prisma/adapter-pg"],
+
   // ── Server-side environment vars available in API routes ──────────────────
   // BACKEND_URL is NOT prefixed with NEXT_PUBLIC_ intentionally:
   // it should never be exposed to the browser bundle.

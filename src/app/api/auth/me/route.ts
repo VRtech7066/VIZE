@@ -14,7 +14,7 @@ import {
   getDashboardForRole,
   isBrandRole,
   isCreatorRole,
-} from "@/lib/onboarding";
+} from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 

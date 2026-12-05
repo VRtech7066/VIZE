@@ -1,7 +1,6 @@
 /**
  * lib/api-client.ts
- * Universal authenticated fetch utility.
- * Works on both client and server (Next.js App Router).
+ * Client-safe authenticated fetch utility.
  * Injects the NextAuth v5 JWT as Authorization: Bearer <token>.
  */
 import { getSession } from "next-auth/react";
@@ -9,15 +8,9 @@ import { getSession } from "next-auth/react";
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
 
 async function getToken(): Promise<string | null> {
-  // Client-side: use next-auth/react
-  if (typeof window !== "undefined") {
-    const session = await getSession();
-    return (session as any)?.token ?? null;
-  }
-  // Server-side: import dynamically to avoid client bundle contamination
-  const { auth } = await import("@/auth");
-  const session = await auth();
-  return (session as any)?.token ?? null;
+  if (typeof window === "undefined") return null;
+  const session = await getSession();
+  return (session as { token?: string } | null)?.token ?? null;
 }
 
 type ApiOptions = Omit<RequestInit, "body"> & {

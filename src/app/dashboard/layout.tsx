@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import { VizeLogo } from "@/components/ui/vize-logo";
+import { isBrandRole, isCreatorRole } from "@/lib/roles";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["300","400","500","600"], variable: "--font-jakarta", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300","400","600"], style: ["normal","italic"], variable: "--font-cormorant", display: "swap" });
@@ -44,8 +45,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const role                = (session?.user as { role?: string | null } | undefined)?.role ?? null;
   const onboardingCompleted = Boolean((session?.user as { onboardingCompleted?: boolean } | undefined)?.onboardingCompleted);
-  const isCreator           = role === "CREATOR";
-  const isBrand             = role === "BRAND" || role === "FOUNDER";
+  const isCreator           = isCreatorRole(role);
+  const isBrand             = isBrandRole(role);
   const roleBadge           = isBrand ? "BRAND" : isCreator ? "CREATOR" : (role ?? "—");
   const name                = session?.user?.name ?? "User";
   const email               = session?.user?.email ?? "";

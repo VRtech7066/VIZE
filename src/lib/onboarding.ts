@@ -1,61 +1,19 @@
 /**
- * lib/onboarding.ts — Vize · Role & Onboarding Gate Helpers
+ * lib/onboarding.ts — Vize · Server-Only Onboarding Gate Helper
  * ─────────────────────────────────────────────────────────────────────────────
- * Single source of truth for:
- *   • Role normalization (BRAND / FOUNDER vs CREATOR)
- *   • Onboarding completion checks against Prisma User relations
- *   • Server-side gate helper for protected dashboard routes
+ * Strictly server-side: uses NextAuth (`@/auth`) and Prisma (`@/lib/prisma`).
+ * Never import this file from Client Components — use `@/lib/roles` instead.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-
-export function isBrandRole(role?: string | null): boolean {
-  return role === "BRAND" || role === "FOUNDER";
-}
-
-export function isCreatorRole(role?: string | null): boolean {
-  return role === "CREATOR";
-}
-
-export function getDashboardForRole(role?: string | null): string {
-  return isCreatorRole(role) ? "/dashboard/creator" : "/dashboard/startup";
-}
-
-export interface OnboardingUserShape {
-  role: string;
-  brandProfile?: { id: string } | null;
-  creatorProfile?: {
-    id: string;
-    niche: string;
-    platforms: string[];
-    followerCount: number;
-  } | null;
-}
-
-/**
- * Determines whether a user has completed the 2-step onboarding flow.
- * Note: Legacy BrandStrategy stub rows ("Other") or CreatorProfile stubs
- * ("General", 0 followers, no platforms) do NOT count as completed.
- */
-export function computeOnboardingCompleted(user: OnboardingUserShape): boolean {
-  if (isCreatorRole(user.role)) {
-    const cp = user.creatorProfile;
-    if (!cp) return false;
-    return cp.niche !== "General" || cp.platforms.length > 0 || cp.followerCount > 0;
-  }
-
-  if (isBrandRole(user.role)) {
-    return Boolean(user.brandProfile);
-  }
-
-  if (user.role === "ADMIN") {
-    return true;
-  }
-
-  return false;
-}
+import {
+  computeOnboardingCompleted,
+  getDashboardForRole,
+  isBrandRole,
+  isCreatorRole,
+} from "@/lib/roles";
 
 export interface ServerUserGate {
   userId: string;

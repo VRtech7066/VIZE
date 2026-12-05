@@ -11,7 +11,7 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { computeOnboardingCompleted } from "@/lib/onboarding";
+import { computeOnboardingCompleted } from "@/lib/roles";
 
 // ── Runtime environment audit ─────────────────────────────────────────────────
 // Runs once at server start — surfaces missing credentials immediately in the

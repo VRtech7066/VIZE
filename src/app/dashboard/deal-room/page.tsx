@@ -22,27 +22,9 @@
 
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import {
-  Cormorant_Garamond,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
 import { auth }   from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { TermSheetActions } from "@/components/deal-room/term-sheet-actions";
-
-const cormorant = Cormorant_Garamond({
-  subsets:  ["latin"],
-  weight:   ["300", "400", "600"],
-  style:    ["normal", "italic"],
-  variable: "--font-cormorant",
-  display:  "swap",
-});
-const jakarta = Plus_Jakarta_Sans({
-  subsets:  ["latin"],
-  weight:   ["300", "400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display:  "swap",
-});
 
 // Next.js ISR — revalidate every 5 minutes (blueprint status can change)
 export const revalidate = 300;
@@ -323,7 +305,6 @@ export default async function DealRoomTermSheet({
   if (!session?.user) {
     return (
       <div
-        className={`${cormorant.variable} ${jakarta.variable}`}
         style={{
           minHeight:       "100vh",
           backgroundColor: "#3F0D12",
@@ -378,7 +359,6 @@ export default async function DealRoomTermSheet({
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable}`}
       style={{
         minHeight:       "100vh",
         backgroundColor: "#0d0d12",

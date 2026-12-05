@@ -10,12 +10,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import { VizeLogo } from "@/components/ui/vize-logo";
 import { isBrandRole, isCreatorRole } from "@/lib/roles";
-
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["300","400","500","600"], variable: "--font-jakarta", display: "swap" });
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300","400","600"], style: ["normal","italic"], variable: "--font-cormorant", display: "swap" });
 
 const pageVariants = {
   initial: { opacity: 0, y: 16 },
@@ -84,7 +80,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (status === "loading") {
     return (
-      <div className={`${jakarta.variable} ${cormorant.variable} min-h-screen flex items-center justify-center`}
+      <div className="min-h-screen flex items-center justify-center"
            style={{ backgroundColor: C.canvas }}>
         <div className="w-7 h-7 rounded-full border-[1.5px] animate-spin"
              style={{ borderColor: "rgba(215,38,56,0.15)", borderTopColor: C.crimson }} />
@@ -111,7 +107,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   ];
 
   return (
-    <div className={`${jakarta.variable} ${cormorant.variable} relative min-h-screen`}
+    <div className="relative min-h-screen"
          style={{ backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
 
       {/* ── Atmospheric background layers ── */}

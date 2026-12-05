@@ -17,23 +17,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Building2, Clapperboard } from "lucide-react";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { VizeLogo } from "@/components/ui/vize-logo";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 type SelectedRole = "BRAND" | "CREATOR";
 
@@ -365,7 +349,7 @@ export function OnboardingFlow() {
   if (checking || status === "loading") {
     return (
       <div
-        className={`${cormorant.variable} ${jakarta.variable} min-h-screen flex items-center justify-center`}
+        className="min-h-screen flex items-center justify-center"
         style={{ backgroundColor: "#3F0D12", fontFamily: "var(--font-jakarta)" }}
       >
         <div
@@ -379,7 +363,7 @@ export function OnboardingFlow() {
 
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable} min-h-screen flex flex-col`}
+      className="min-h-screen flex flex-col"
       style={{ backgroundColor: "#3F0D12", fontFamily: "var(--font-jakarta)" }}
     >
       {/* Top editorial bar */}

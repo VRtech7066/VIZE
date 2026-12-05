@@ -19,21 +19,6 @@ import { signIn } from "next-auth/react";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 type Role = "BRAND" | "CREATOR";
 
@@ -107,7 +92,7 @@ function SignUpContent() {
 
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable} relative min-h-screen w-full`}
+      className="relative min-h-screen w-full"
       style={{ fontFamily: "var(--font-jakarta)" }}
     >
       {/* ── Fixed luxury-office background ─────────────────────── */}

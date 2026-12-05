@@ -15,22 +15,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Check, Lock } from "lucide-react";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["700"],
-  style: ["italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 // ── Spring config ─────────────────────────────────────────────────
 const SPRING = { type: "spring" as const, stiffness: 60, damping: 25 };
@@ -257,7 +241,7 @@ function CommandCenter() {
 export function InteractiveTeaser() {
   return (
     <section
-      className={`${cormorant.variable} ${jakarta.variable} relative py-32 px-5 overflow-hidden`}
+      className="relative py-32 px-5 overflow-hidden"
       style={{ background: "#FBE4E3" }}
     >
       {/* Subtle paper grain — light mode texture */}

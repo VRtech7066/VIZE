@@ -10,7 +10,6 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
-import { Playfair_Display, Inter } from "next/font/google";
 import {
   Film,
   Gem,
@@ -22,12 +21,6 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"], weight: ["700"], style: ["italic"],
-  variable: "--font-playfair", display: "swap",
-});
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 // ── Animated number counter ───────────────────────────────────
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
@@ -101,7 +94,7 @@ export function DualValueProp() {
   return (
     <section
       ref={ref}
-      className={`${playfair.variable} ${inter.variable} relative py-32 px-6 overflow-hidden`}
+      className="relative py-32 px-6 overflow-hidden"
     >
       {/* Noise texture */}
       <div

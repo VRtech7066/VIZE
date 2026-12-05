@@ -10,10 +10,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { MOCK_CREATORS, type MockCreator } from "@/lib/mock-data";
 import { LandingNav } from "@/components/landing/nav";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300","400","600"], style: ["normal","italic"], variable: "--font-cormorant", display: "swap" });
-const jakarta   = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["300","400","500","600"], variable: "--font-jakarta", display: "swap" });
 
 const NICHES = [
   "All",
@@ -133,8 +129,7 @@ export default function CreatorsMarketplace() {
   [search, activeNiche]);
 
   return (
-    <div className={`${cormorant.variable} ${jakarta.variable}`}
-         style={{ minHeight: "100vh", backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
 
       {/* Atmospheric glows */}
       <div aria-hidden style={{ position: "fixed", top: 0, right: 0, width: "500px", height: "500px", pointerEvents: "none", zIndex: 0,

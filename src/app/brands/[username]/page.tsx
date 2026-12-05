@@ -8,12 +8,8 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { MOCK_BRANDS } from "@/lib/mock-data";
 import { LandingNav } from "@/components/landing/nav";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 
 export const dynamic = "force-dynamic";
-
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300","400","600"], style: ["normal","italic"], variable: "--font-cormorant", display: "swap" });
-const jakarta   = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["300","400","500","600"], variable: "--font-jakarta", display: "swap" });
 
 const mono: React.CSSProperties = { fontFamily: "var(--font-jakarta, ui-sans-serif)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase" as const };
 const C = {
@@ -35,8 +31,7 @@ export default async function BrandProfile({ params }: { params: Promise<{ usern
   const actionHref = isSignedIn ? "/dashboard/creator" : signInHref;
 
   return (
-    <div className={`${cormorant.variable} ${jakarta.variable}`}
-         style={{ minHeight: "100vh", backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
 
       <div aria-hidden style={{ position: "fixed", top: 0, right: 0, width: "600px", height: "600px", pointerEvents: "none", zIndex: 0,
         background: "radial-gradient(ellipse at 85% 5%, rgba(215,38,56,0.07) 0%, transparent 60%)" }} />

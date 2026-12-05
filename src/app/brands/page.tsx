@@ -9,10 +9,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { MOCK_BRANDS, type MockBrand } from "@/lib/mock-data";
 import { LandingNav } from "@/components/landing/nav";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300","400","600"], style: ["normal","italic"], variable: "--font-cormorant", display: "swap" });
-const jakarta   = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["300","400","500","600"], variable: "--font-jakarta", display: "swap" });
 
 const INDUSTRIES = ["All", "Skincare", "Food & Beverage", "Sportswear", "Interiors"];
 
@@ -110,8 +106,7 @@ export default function BrandsDirectory() {
   [search, industry]);
 
   return (
-    <div className={`${cormorant.variable} ${jakarta.variable}`}
-         style={{ minHeight: "100vh", backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: C.canvas, fontFamily: "var(--font-jakarta)" }}>
       <div aria-hidden style={{ position: "fixed", top: 0, right: 0, width: "500px", height: "500px", pointerEvents: "none", zIndex: 0,
         background: "radial-gradient(ellipse at 85% 5%, rgba(215,38,56,0.08) 0%, transparent 60%)" }} />
       <div aria-hidden style={{ position: "fixed", bottom: 0, left: 0, width: "400px", height: "400px", pointerEvents: "none", zIndex: 0,

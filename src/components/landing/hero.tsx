@@ -20,22 +20,6 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 // ── Spring config ─────────────────────────────────────────────────
 const SPRING = { type: "spring" as const, stiffness: 60, damping: 25 };
@@ -113,7 +97,7 @@ function LightLeak() {
 export function Hero() {
   return (
     <section
-      className={`${cormorant.variable} ${jakarta.variable} relative w-full flex flex-col items-center justify-center overflow-hidden`}
+      className="relative w-full flex flex-col items-center justify-center overflow-hidden"
       style={{
         minHeight:           "100dvh",
         paddingTop:          "120px",

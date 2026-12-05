@@ -17,22 +17,6 @@
  */
 
 import { motion } from "framer-motion";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 const SPRING = { type: "spring" as const, stiffness: 50, damping: 20 };
 
@@ -142,7 +126,6 @@ function StationeryCard({
 export function StationeryGrid() {
   return (
     <section
-      className={`${cormorant.variable} ${jakarta.variable}`}
       style={{
         // ── INVERTED: outer container is now Soft Blush ──────────────
         backgroundColor: "#FBE4E3",

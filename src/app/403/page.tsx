@@ -3,28 +3,12 @@
  */
 
 import Link from "next/link";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { VizeLogo } from "@/components/ui/vize-logo";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 export default function ForbiddenPage() {
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable} min-h-screen flex items-center justify-center px-6`}
+      className="min-h-screen flex items-center justify-center px-6"
       style={{
         backgroundColor: "#0d0d12",
         fontFamily: "var(--font-jakarta, ui-sans-serif)",

@@ -20,15 +20,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { VizeLogo } from "@/components/ui/vize-logo";
-import { Cormorant_Garamond } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
 
 interface PreloaderProps {
   onComplete?: () => void;
@@ -57,7 +48,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
             x: "100vw",
             transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] },
           }}
-          className={`${cormorant.variable} fixed inset-0 z-[9999] flex flex-col items-center justify-center`}
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center"
           style={{
             background:
               "linear-gradient(145deg, #3F0D12 0%, #1a0508 50%, #3F0D12 100%)",

@@ -11,23 +11,8 @@ import Link           from "next/link";
 import { auth }       from "@/auth";
 import { prisma }     from "@/lib/prisma";
 import { ProfileForm } from "@/components/settings/ProfileForm";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 
 export const dynamic = "force-dynamic";
-
-const cormorant = Cormorant_Garamond({
-  subsets:  ["latin"],
-  weight:   ["300", "400", "600"],
-  style:    ["normal", "italic"],
-  variable: "--font-cormorant",
-  display:  "swap",
-});
-const jakarta = Plus_Jakarta_Sans({
-  subsets:  ["latin"],
-  weight:   ["300", "400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display:  "swap",
-});
 
 // ── Style tokens ──────────────────────────────────────────────────────────────
 const T = {
@@ -77,7 +62,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable} min-h-screen`}
+      className="min-h-screen"
       style={{
         backgroundColor: T.canvas,
         fontFamily:      "var(--font-jakarta)",

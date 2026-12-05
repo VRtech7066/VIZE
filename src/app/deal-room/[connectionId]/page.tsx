@@ -34,7 +34,6 @@
 
 import { redirect }                          from "next/navigation";
 import Link                                  from "next/link";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { auth }                              from "@/auth";
 import { prisma }                            from "@/lib/prisma";
 import { CreatorDropzone }                   from "@/components/deal-room/CreatorDropzone";
@@ -42,22 +41,6 @@ import { ReviewControls }                    from "@/components/deal-room/Review
 import { LedgerInput }                       from "@/components/deal-room/LedgerInput";
 
 export const dynamic = "force-dynamic";
-
-// ── Fonts ─────────────────────────────────────────────────────────────────────
-
-const cormorant = Cormorant_Garamond({
-  subsets:  ["latin"],
-  weight:   ["300", "400", "600"],
-  style:    ["normal", "italic"],
-  variable: "--font-cormorant",
-  display:  "swap",
-});
-const jakarta = Plus_Jakarta_Sans({
-  subsets:  ["latin"],
-  weight:   ["300", "400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display:  "swap",
-});
 
 // ── Style tokens (mirrors existing deal-room design system) ───────────────────
 
@@ -551,7 +534,6 @@ export default async function DealRoomPage({
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable}`}
       style={{
         height:          "100vh",
         width:           "100%",

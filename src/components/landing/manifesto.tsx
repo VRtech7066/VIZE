@@ -20,29 +20,12 @@
  */
 
 import { motion } from "framer-motion";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 const SPRING = { type: "spring" as const, stiffness: 52, damping: 20 };
 
 export function Manifesto() {
   return (
     <section
-      className={`${cormorant.variable} ${jakarta.variable}`}
       style={{
         backgroundColor: "#3F0D12",
         width: "100%",

@@ -13,23 +13,7 @@
 import Link        from "next/link";
 import { useState }     from "react";
 import { usePathname }  from "next/navigation";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { VizeLogo } from "@/components/ui/vize-logo";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 // ── Nav link definitions ───────────────────────────────────────────────────
 // "For Brands" and "For Creators" are now real page routes.
@@ -44,7 +28,7 @@ const NAV_LINKS = [
 export function LandingNav() {
   return (
     <header
-      className={`${cormorant.variable} ${jakarta.variable} fixed top-0 left-0 w-full z-[1000] px-6 md:px-12 py-6 flex items-center justify-between pointer-events-auto`}
+      className="fixed top-0 left-0 w-full z-[1000] px-6 md:px-12 py-6 flex items-center justify-between pointer-events-auto"
       style={{
         background:           "transparent",
         backdropFilter:       "none",

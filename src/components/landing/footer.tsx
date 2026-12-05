@@ -22,23 +22,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { VizeLogo } from "@/components/ui/vize-logo";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 const SPRING = { type: "spring" as const, stiffness: 55, damping: 22 };
 
@@ -134,7 +118,6 @@ function FooterLink({ href, label }: { href: string; label: string }) {
 export function Footer() {
   return (
     <div
-      className={`${cormorant.variable} ${jakarta.variable}`}
       style={{ backgroundColor: "#3F292B", fontFamily: "var(--font-jakarta)" }}
     >
 
